@@ -12,10 +12,14 @@
 (function () {
     'use strict';
 
-    var HANDLE_GAP = 2;          // Minimum % gap kept between adjacent handles
+    var HANDLE_GAP_PX = 4;       // px kept between adjacent handles; matches the
+                                 // handle width, so a pushed stack sits flush
+    var HANDLE_GAP_FALLBACK = 0.4;  // % fallback before the slider has been measured
     var HOTSPOT_PREFIX = 'P';    // Prefix on the hotspot badges: P1, P2, …
     var KEY_STEP = 1;            // % a handle moves per arrow key (× 10 with Shift)
     var LABEL_MIN_WIDTH = 110;   // px of visible strip needed before a title shows
+    var DRAG_Z_BASE = 50;        // resting z-index of the first handle
+    var DRAG_Z_ACTIVE = 90;      // z-index of the handle being dragged (under the modal)
 
     // Grip glyph: left + right carets, so the handle reads as draggable
     var HANDLE_ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
@@ -52,6 +56,16 @@
 
         slider.style.aspectRatio = canvasW + ' / ' + canvasH;
 
+        // The handle gap is held in pixels so stacked handles stay flush at any
+        // slider width, instead of opening a percentage-wide strip of the layer
+        // underneath. Falls back to a small percentage until the slider has a
+        // measurable width.
+        var gapPct = function () {
+            var w = slider.clientWidth;
+
+            return w ? (HANDLE_GAP_PX / w) * 100 : HANDLE_GAP_FALLBACK;
+        };
+
         // Runtime element references, filled during build
         var slideEls = [];
         var handleEls = [];
@@ -66,7 +80,12 @@
             featuredPct = 100 / N;
         }
 
-        featuredPct = Math.min(Math.max(featuredPct, HANDLE_GAP), 100 - (N - 1) * HANDLE_GAP);
+        var initialGap = gapPct();
+
+        featuredPct = Math.min(
+            Math.max(featuredPct, initialGap),
+            100 - (N - 1) * initialGap
+        );
 
         // Divider positions as percentages, one per gap between slides (N-1
         // total). Whatever the featured slide doesn't take is split evenly
@@ -177,16 +196,34 @@
             });
         };
 
-        // Keep a minimum gap to the previous and next dividers (or the edges)
-        var clampPct = function (index, value) {
-            var lower = index === 0 ? 0 : pcts[index - 1] + HANDLE_GAP;
-            var upper = index === N - 2 ? 100 : pcts[index + 1] - HANDLE_GAP;
+        // Move a divider to `value`, shoving any divider that is in the way
+        // ahead of it rather than stopping against it. Only the dividers that
+        // still have to fit beyond this one reserve room, so a handle dragged
+        // to an edge takes the whole slider with it.
+        //
+        // The push is one-way: neighbours are moved out of the path of travel
+        // and left there, so dragging back does not drag them home again.
+        // pcts stays in ascending order throughout, which the layer widths and
+        // the label measurements downstream rely on.
+        var pushPct = function (index, value) {
+            var gap = gapPct();
+            var min = index * gap;
+            var max = 100 - (N - 2 - index) * gap;
+            var k;
 
-            return Math.min(Math.max(value, lower), upper);
+            pcts[index] = Math.min(Math.max(value, min), max);
+
+            for (k = index - 1; k >= 0; k--) {
+                pcts[k] = Math.min(pcts[k], pcts[k + 1] - gap);
+            }
+
+            for (k = index + 1; k < N - 1; k++) {
+                pcts[k] = Math.max(pcts[k], pcts[k - 1] + gap);
+            }
         };
 
         /* ----------------------------------------------------------
-           DRAG — move a handle, clamped between its neighbours
+           DRAG — move a handle, pushing its neighbours along
         ---------------------------------------------------------- */
         var setupHandle = function (handle, index) {
             var onMove = function (e) {
@@ -198,12 +235,13 @@
 
                 var offset = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
 
-                pcts[index] = clampPct(index, (offset / rect.width) * 100);
+                pushPct(index, (offset / rect.width) * 100);
                 updateLayers();
             };
 
             var stopDrag = function (e) {
                 handle.classList.remove('is-dragging');
+                handle.style.zIndex = DRAG_Z_BASE + index;
                 handle.removeEventListener('pointermove', onMove);
 
                 if (handle.hasPointerCapture && handle.hasPointerCapture(e.pointerId)) {
@@ -214,6 +252,9 @@
             handle.addEventListener('pointerdown', function (e) {
                 e.preventDefault();
                 handle.classList.add('is-dragging');
+                // Handles can now sit on top of one another, so the one being
+                // held has to paint above the rest of the stack
+                handle.style.zIndex = DRAG_Z_ACTIVE;
                 handle.setPointerCapture(e.pointerId);
                 handle.addEventListener('pointermove', onMove);
             });
@@ -226,9 +267,9 @@
                 var step = e.shiftKey ? KEY_STEP * 10 : KEY_STEP;
 
                 if (e.key === 'ArrowLeft') {
-                    pcts[index] = clampPct(index, pcts[index] - step);
+                    pushPct(index, pcts[index] - step);
                 } else if (e.key === 'ArrowRight') {
-                    pcts[index] = clampPct(index, pcts[index] + step);
+                    pushPct(index, pcts[index] + step);
                 } else {
                     return;
                 }
@@ -292,7 +333,7 @@
         for (i = 0; i < N - 1; i++) {
             var handle = document.createElement('div');
             handle.className = 'comparison_handle';
-            handle.style.zIndex = 50 + i;
+            handle.style.zIndex = DRAG_Z_BASE + i;
             handle.tabIndex = 0;
             handle.setAttribute('role', 'slider');
             handle.setAttribute('aria-valuemin', '0');
