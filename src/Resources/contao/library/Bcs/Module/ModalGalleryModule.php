@@ -23,6 +23,7 @@ use Contao\System;
 use Contao\BackendTemplate;
 use Contao\FrontendTemplate;
 use Contao\StringUtil;
+use Contao\Template;
 
 class ModalGalleryModule extends \Contao\Module
 {
@@ -82,28 +83,36 @@ class ModalGalleryModule extends \Contao\Module
     protected function compile()
     {
         
-        $rand = rand(1, 9999);
-        // add our CSS
-       $GLOBALS['TL_CSS']['modal_css'] = 'bundles/bcsmodalgallery/css/modal_gallery.css?v='.$rand;
+        $style = $this->modal_gallery->template_style;
 
+        // Base CSS. Deliberately no ?v= here: Contao's Template::generateStyleTag()
+        // and generateScriptTag() append ?v=<filemtime hash> themselves, but only if
+        // the path they are handed is a real file. Appending our own query string
+        // makes their file_exists() lookups fail, so they add nothing at all.
+        $GLOBALS['TL_CSS']['modal_css'] = 'bundles/bcsmodalgallery/css/modal_gallery.css';
 
-        // Change our script depending on the style
-        if($this->modal_gallery->template_style == 'accordion')
-            $GLOBALS['TL_BODY']['modal_js'] = '<script src="bundles/bcsmodalgallery/js/modal_gallery_accordion.js?v='.$rand.'"></script>';
-        if($this->modal_gallery->template_style == 'comparison')
-            $GLOBALS['TL_BODY']['modal_js'] = '<script src="bundles/bcsmodalgallery/js/modal_gallery_comparison.js?v='.$rand.'"></script>';
-        else if($this->modal_gallery->template_style == 'vertical' || $this->modal_gallery->template_style == 'horizontal')
-            $GLOBALS['TL_BODY']['modal_js'] = '<script src="bundles/bcsmodalgallery/js/modal_gallery_horizontal_vertical.js?v='.$rand.'"></script>';
-            
-            
-        if($this->modal_gallery->template_style == 'accordion')
-            $GLOBALS['TL_CSS']['modal_css_accordion'] = 'bundles/bcsmodalgallery/css/modal_gallery_accordion.css?v='.$rand;
-        else if($this->modal_gallery->template_style == 'comparison')
-            $GLOBALS['TL_CSS']['modal_css_comparison'] = 'bundles/bcsmodalgallery/css/modal_gallery_comparison.css?v='.$rand;
-        else if($this->modal_gallery->template_style == 'horizontal')
-            $GLOBALS['TL_CSS']['modal_css_horizontal'] = 'bundles/bcsmodalgallery/css/modal_gallery_horizontal.css?v='.$rand;
-        else if($this->modal_gallery->template_style == 'vertical')
-            $GLOBALS['TL_CSS']['modal_css_vertical'] = 'bundles/bcsmodalgallery/css/modal_gallery_vertical.css?v='.$rand;
+        // CSS is per style; horizontal and vertical share a single script.
+        $scripts = array(
+            'accordion'  => 'accordion',
+            'comparison' => 'comparison',
+            'horizontal' => 'horizontal_vertical',
+            'vertical'   => 'horizontal_vertical',
+        );
+
+        if (isset($scripts[$style]))
+        {
+            $GLOBALS['TL_CSS']['modal_css_' . $style] = 'bundles/bcsmodalgallery/css/modal_gallery_' . $style . '.css';
+
+            // Keyed by script rather than one shared key, so two galleries of
+            // different styles on the same page do not overwrite each other.
+            // The explicit null third argument matters: the parameter defaults
+            // to false and the auto-mtime branch only runs on === null.
+            $GLOBALS['TL_BODY']['modal_js_' . $scripts[$style]] = Template::generateScriptTag(
+                'bundles/bcsmodalgallery/js/modal_gallery_' . $scripts[$style] . '.js',
+                false,
+                null
+            );
+        }
 
         // 1) Ensure a gallery is selected
         if (!$this->selectedGallery)
