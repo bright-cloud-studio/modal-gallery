@@ -32,6 +32,16 @@
     --rest-grow: calc((100 - var(--main-percent)) / (var(--slide-count) - 1));
 }
 
+/* Square top-left corner, so the slider meets the tab button above it */
+.modal_slider_wrapper .slider {
+    border-top-left-radius: 0;
+}
+
+/* Keep the caption bar flush with the bottom, whatever margin the site gives .caption */
+.modal_slider_wrapper .caption {
+    margin-block: 0;
+}
+
 
 /* ------------- */
 /* --- SLIDE --- */
