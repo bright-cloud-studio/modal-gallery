@@ -71,7 +71,8 @@ const modalBody = document.getElementById('modalBody');
 
 function openModal(slideIndex, spotIndex) {
     const spot = slides[slideIndex].hotspots[spotIndex];
-    modalEyebrow.textContent = slides[slideIndex].title;
+    // The hotspot's own small title if it has one, otherwise the slide's caption title
+    modalEyebrow.textContent = spot.eyebrow || slides[slideIndex].title;
     modalTitle.textContent = spot.title;
     // The hotspot text is rich text from the back end, so it has to be
     // injected as markup rather than as a plain string.

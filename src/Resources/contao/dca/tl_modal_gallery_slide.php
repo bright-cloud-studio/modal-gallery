@@ -169,6 +169,13 @@ $GLOBALS['TL_DCA']['tl_modal_gallery_slide'] = array
     					'inputType'				=> 'text',
     					'eval'                   		=> array('rgxp'=>'natural', 'maxval'=>100, 'maxlength'=>3, 'style'=>'width:60px'),
     				),
+    				// Optional: replaces the slide's caption title as the small text above the modal title
+    				'hotspot_small_title' => array
+    				(
+    					'label'					=> &$GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_small_title'],
+    					'inputType'				=> 'text',
+    					'eval'                   		=> array('tl_class'=>'long', 'columnPos'=>'content'),
+    				),
     				'hotspot_title' => array
     				(
     					'label'					=> &$GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_title'],

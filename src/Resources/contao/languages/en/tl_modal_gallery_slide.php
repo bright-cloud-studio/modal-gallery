@@ -36,6 +36,7 @@ $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['caption_body'] 	    	= array('Cap
 $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_links']     	 	= array('Hotspot Links', 'These will display as hotspot icons on top of the slide image, when clicked the text will display in a modal');
 $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_x']         	 	= array('Hotspot X', 'X coordinate for the hotspot link on the image');
 $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_y'] 	        	 = array('Hotspot Y', 'Y coordinate for the hotspot link on the image');
+$GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_small_title']		= array('Hotspot Small Title', 'Optional small text above the modal title. Leave empty to use the Caption Title');
 $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_title']      		= array('Hotspot Title', 'The text that will be the title for the modal box');
 $GLOBALS['TL_LANG']['tl_modal_gallery_slide']['hotspot_text']      	 	= array('Hotspot Text', 'The text that will show in the modal box');
 

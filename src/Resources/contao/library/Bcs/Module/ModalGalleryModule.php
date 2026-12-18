@@ -175,6 +175,8 @@ class ModalGalleryModule extends \Contao\Module
                     'left'  => $hotspot_data['hotspot_x'] . '%',
                     'title' => $hotspot_data['hotspot_title'],
                     'body'  => $hotspot_data['hotspot_text'],
+                    // Optional; the scripts fall back to the slide's caption title when empty
+                    'eyebrow' => trim((string) ($hotspot_data['hotspot_small_title'] ?? '')),
                 ];
                 $new_slide['hotspots'][] = $hotspot;
             }

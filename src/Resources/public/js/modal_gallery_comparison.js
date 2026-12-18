@@ -122,7 +122,8 @@
 
             var spot = slides[slideIndex].hotspots[spotIndex];
 
-            if (eyebrowEl) { eyebrowEl.textContent = slides[slideIndex].title || ''; }
+            // The hotspot's own small title if it has one, otherwise the slide's caption title
+            if (eyebrowEl) { eyebrowEl.textContent = spot.eyebrow || slides[slideIndex].title || ''; }
             if (titleEl)   { titleEl.textContent = spot.title || ''; }
             // The hotspot text is rich text from the back end, so it has to
             // be injected as markup rather than as a plain string.
