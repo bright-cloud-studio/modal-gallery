@@ -15,7 +15,7 @@
     var HANDLE_GAP_PX = 4;       // px kept between adjacent handles; matches the
                                  // handle width, so a pushed stack sits flush
     var HANDLE_GAP_FALLBACK = 0.4;  // % fallback before the slider has been measured
-    var HOTSPOT_PREFIX = 'P';    // Prefix on the hotspot badges: P1, P2, …
+    var HOTSPOT_PREFIX = '';     // Prefix on the hotspot badges (empty: 1, 2, …)
     var KEY_STEP = 1;            // % a handle moves per arrow key (× 10 with Shift)
     var LABEL_MIN_WIDTH = 110;   // px of visible strip needed before a title shows
     var DRAG_Z_BASE = 50;        // resting z-index of the first handle
@@ -305,7 +305,9 @@
                 btn.className = 'comparison_hotspot';
                 btn.style.top = spot.top;
                 btn.style.left = spot.left;
-                btn.textContent = HOTSPOT_PREFIX + (j + 1);
+                // Numbered by strip from the left, so they read 1, 2, 3 across the slider;
+                // the first slide in the backend is the right-most strip, so it gets N
+                btn.textContent = HOTSPOT_PREFIX + (N - j);
                 btn.setAttribute('aria-label', spot.title || '');
 
                 btn.addEventListener('click', function (e) {
